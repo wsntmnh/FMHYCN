@@ -12,6 +12,9 @@ LINK = re.compile(r'\[([^\]]+)\]\((http[^)\s]+)\)')
 
 def clean(t):
     t = t.replace('**', '').replace('&amp;', '&')
+    for ch in '\u2060\u200b\ufeff':
+        t = t.replace(ch, '')
+    t = re.sub(r'\s{2,}', ' ', t)
     t = t.strip(' *,')
     return t.strip()
 
