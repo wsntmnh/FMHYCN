@@ -1,0 +1,4 @@
+build/
+*.ipa
+wiki/.git/
+.DS_Store
