@@ -169,15 +169,17 @@ def tr_heading(text):
     parts = re.split(r'\s*/\s*', text)
     out = []
     for part in parts:
-        words = part.split()
+        words = [w for w in part.split() if w]
         res = []
         for w in words:
             key = w.lower().strip(',.')
             if key in TERMS:
                 res.append(TERMS[key])
+            elif len(w) >= 2 and any(c.isalpha() for c in w):
+                return text  # 有生词就整体保留原文，避免中英混杂
             else:
                 res.append(w)
-        out.append(''.join(_join(res)))
+        out.append(_join(res))
     return ' / '.join(out)
 
 def _join(tokens):
@@ -189,8 +191,7 @@ def _join(tokens):
         if _is_cjk(t) and _is_cjk(buf[-1]):
             buf += t
         elif _is_cjk(t) or _is_cjk(buf[-1]):
-            # 中文与拉丁之间不加空格
-            buf += t
+            buf += ' ' + t if t[0].isascii() else t
         else:
             buf += ' ' + t
     return buf
@@ -268,6 +269,13 @@ TERMS.update({
     "index":"索引","aggregator":"聚合站","aggregators":"聚合站","official":"官方","mirror":"镜像",
     "mirrors":"镜像","status":"状态","backup":"备用","beta":"测试版","alternative":"替代",
     "requires vpn":"需梯子","vpn required":"需梯子","no vpn":"免梯子","fast":"速度快","slow":"速度慢",
+})
+
+TERMS.update({
+    "indexes":"索引", "helpful":"实用", "search":"搜索", "specialized":"专业", "self-hosting":"自托管",
+    "multi-game sites":"多游戏站", "rubiks cube":"魔方", "multi-language":"多语言", "multi-lang":"多语言", "status":"状态", "tracking":"追踪",
+    "linux apps":"Linux 应用", "mac apps":"Mac 应用", "android apps":"安卓应用",
+    "linux video":"Linux 视频", "mac video":"Mac 视频", "linux audio":"Linux 音频",
 })
 
 for k, v in FIX.items():
